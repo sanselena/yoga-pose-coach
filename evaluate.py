@@ -21,9 +21,8 @@ from pose_detector import PoseDetector, preprocess, resize_max
 from angles import compute_features
 from classifier import classify, evaluate_pose, UNKNOWN
 from poses import POSE_NAMES
-from app import draw_overlay, imread_unicode, imwrite_unicode
+from app import draw_overlay, imread_unicode, imwrite_unicode, IMAGE_EXT
 
-IMAGE_EXT = (".jpg", ".jpeg", ".png", ".bmp", ".webp")
 ALIASES = {"warrior2": "Warrior II", "downdog": "Downward Dog", "other": UNKNOWN, "none": UNKNOWN}
 
 
@@ -82,7 +81,7 @@ def main():
             else:
                 feats, fvis = compute_features(points, vis)
                 best, _ = classify(feats, fvis)
-                pred, conf = best.name, best.score
+                pred, conf = best.name, best.confidence
                 target = evaluate_pose(truth, feats, fvis) if truth != UNKNOWN else None
                 form = target.score if target else None
                 tips = target.tips() if target else []

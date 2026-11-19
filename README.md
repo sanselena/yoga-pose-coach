@@ -57,7 +57,10 @@ frame ─► preprocessing ─► MediaPipe landmarks ─► joint angles ─►
    orientation (e.g. Triangle standing vs. Boat sitting) are separated this way.
 4. **Either side.** One-sided poses (Tree, Warrior II, Triangle) are scored
    with both left/right assignments and the better one is kept.
-5. The best-scoring pose wins; below 65 % the frame is labelled *Unknown*.
+5. **Two tolerances.** Recognising *which* pose it is uses a forgiving 40°
+   fall-off (a sloppy chair is still a chair); the form score and tips use
+   the strict 25° fall-off (so that sloppy chair is told what to fix).
+6. The best-scoring pose wins; below 65 % the frame is labelled *Unknown*.
    Rules that fail produce the coaching tips.
 
 No training data is required, and every decision is explainable ("left knee

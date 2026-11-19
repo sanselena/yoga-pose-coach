@@ -10,13 +10,18 @@ joint angles look alike (e.g. Triangle while standing vs Boat while sitting),
 so a wrong orientation must pull the whole score down, not just one term.
 Classification = pose with the highest score; below UNKNOWN_THRESHOLD the
 frame is labelled "Unknown / transition".
+
+Two tolerances: recognising WHICH pose it is uses the forgiving CLASSIFY_TOL
+(a sloppy chair is still a chair), while the form score and the tips use the
+strict TOL (so that sloppy chair is told exactly what to fix).
 """
 import math
 from dataclasses import dataclass, field
 
 from poses import POSES
 
-TOL = 25.0                 # degrees outside the range at which a rule scores 0
+TOL = 25.0                 # degrees outside the range at which a rule scores 0 (form)
+CLASSIFY_TOL = 40.0        # same, when deciding which pose it is
 GATE_TOL = 40.0            # same, for the orientation gate (more forgiving)
 ORIENTATION = ("torso", "legs")
 UNKNOWN_THRESHOLD = 0.65   # minimum pose score to accept a classification
@@ -44,6 +49,7 @@ class PoseResult:
     name: str
     score: float                       # 0..1
     rules: list = field(default_factory=list)
+    confidence: float = None           # recognition score, set by classify()
 
     def tips(self, n=3):
         bad = sorted((r for r in self.rules if not r.ok and r.tip),
@@ -77,7 +83,7 @@ def _expand(joint, mapping):
     return [f"{mapping[side]}_{name}"]
 
 
-def evaluate_pose(name, feats, fvis):
+def evaluate_pose(name, feats, fvis, tol=TOL):
     """Score one reference pose; tries both left/right assignments."""
     best = None
     for mapping in ({"A": "L", "B": "R"}, {"A": "R", "B": "L"}):
@@ -85,7 +91,7 @@ def evaluate_pose(name, feats, fvis):
         for joint, lo, hi, weight, tip_low, tip_high in POSES[name]["rules"]:
             for feat in _expand(joint, mapping):
                 value = feats.get(feat, float("nan"))
-                s = _rule_score(value, lo, hi)
+                s = _rule_score(value, lo, hi, tol)
                 w = weight * _vis_weight(fvis.get(feat, 0.0))
                 if feat in ORIENTATION and w > 0:
                     gate *= _rule_score(value, lo, hi, GATE_TOL)
@@ -111,10 +117,17 @@ def evaluate_pose(name, feats, fvis):
 
 
 def classify(feats, fvis):
-    """Returns (best PoseResult or UNKNOWN result, list of all PoseResults sorted)."""
-    all_results = sorted((evaluate_pose(n, feats, fvis) for n in POSES),
-                         key=lambda r: r.score, reverse=True)
-    best = all_results[0]
-    if best.score < UNKNOWN_THRESHOLD:
-        return PoseResult(UNKNOWN, best.score, best.rules), all_results
-    return best, all_results
+    """Returns (best, ranking).
+
+    ranking: every pose scored with the forgiving CLASSIFY_TOL, best first.
+    best:    the winning pose re-scored strictly (form score + tips), with
+             .confidence = its recognition score; or an UNKNOWN result.
+    """
+    ranking = sorted((evaluate_pose(n, feats, fvis, CLASSIFY_TOL) for n in POSES),
+                     key=lambda r: r.score, reverse=True)
+    top = ranking[0]
+    if top.score < UNKNOWN_THRESHOLD:
+        return PoseResult(UNKNOWN, top.score, top.rules, top.score), ranking
+    best = evaluate_pose(top.name, feats, fvis)
+    best.confidence = top.score
+    return best, ranking

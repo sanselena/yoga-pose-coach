@@ -24,9 +24,20 @@ GREEN, RED, GREY, WHITE = (80, 200, 80), (60, 60, 230), (160, 160, 160), (255, 2
 FEATURE_LANDMARK = {name: abc[1] for name, abc in JOINTS.items()}
 
 
+IMAGE_EXT = (".jpg", ".jpeg", ".jfif", ".png", ".bmp", ".webp", ".avif", ".tif", ".tiff", ".gif")
+
+
 def imread_unicode(path):
-    """cv2.imread fails on non-ASCII Windows paths; decode from bytes instead."""
-    return cv2.imdecode(np.fromfile(path, dtype=np.uint8), cv2.IMREAD_COLOR)
+    """cv2.imread fails on non-ASCII Windows paths; decode from bytes instead.
+    Formats OpenCV can't decode (e.g. AVIF) fall back to Pillow."""
+    img = cv2.imdecode(np.fromfile(path, dtype=np.uint8), cv2.IMREAD_COLOR)
+    if img is None:
+        try:
+            with Image.open(path) as pil:
+                img = cv2.cvtColor(np.asarray(pil.convert("RGB")), cv2.COLOR_RGB2BGR)
+        except Exception:
+            return None
+    return img
 
 
 def imwrite_unicode(path, img):
@@ -279,7 +290,7 @@ class YogaApp(ctk.CTk):
 
     # ------------------------------------------------------------------ inputs
     def open_image(self):
-        path = filedialog.askopenfilename(filetypes=[("Images", "*.jpg *.jpeg *.png *.bmp *.webp"),
+        path = filedialog.askopenfilename(filetypes=[("Images", " ".join("*" + e for e in IMAGE_EXT)),
                                                      ("All files", "*.*")])
         if not path:
             return

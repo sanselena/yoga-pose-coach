@@ -43,6 +43,7 @@ POSES = {
             ("B:hip", 100, 160, 1.5, "Lower your {side} knee slightly",
              "Open your {side} knee out to the side"),
             ("both:shoulder", 140, 180, 0.5, "Raise your {side} arm overhead", None),
+            ("legs", 0, 40, 1.0, None, None),     # standing, not sitting/lying
         ],
     },
     "Warrior II": {
@@ -89,7 +90,8 @@ POSES = {
              "Sit your hips further back"),
             ("torso", 10, 45, 1.0, "Lean your torso slightly forward",
              "Lift your chest - don't fold forward too much"),
-            ("both:shoulder", 140, 180, 1.0, "Raise your {side} arm overhead, next to your ear", None),
+            # arms overhead (classic) or reaching forward (common variant)
+            ("both:shoulder", 80, 180, 1.0, "Raise your {side} arm - forward or overhead", None),
             ("both:elbow", 150, 180, 0.5, "Straighten your {side} arm", None),
             ("legs", 0, 35, 0.5, None, None),
         ],
@@ -128,9 +130,9 @@ POSES = {
         "meaning": "bhujaṅga = serpent, cobra",
         "view": "side",
         "rules": [
-            ("torso", 30, 80, 2.0, "Don't over-arch - keep hips on the floor", "Lift your chest higher"),
+            ("torso", 10, 80, 2.0, "Don't over-arch - keep hips on the floor", "Lift your chest higher"),
             ("legs", 75, 110, 1.5, None, None),
-            ("both:hip", 110, 165, 1.5, None, "Press into your hands to lift the chest"),
+            ("both:hip", 100, 165, 1.5, None, "Press into your hands to lift the chest"),
             ("both:knee", 160, 180, 1.0, "Keep your {side} leg straight on the floor", None),
             ("both:elbow", 120, 180, 0.5, "Press up - straighten your {side} arm a little", None),
             ("both:shoulder", 0, 50, 1.0, None, "Keep your {side} elbow close to your body"),
