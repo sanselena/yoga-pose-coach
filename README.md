@@ -4,6 +4,8 @@ A desktop app that recognises yoga / Pilates poses from a photo, a video or a
 webcam and tells you **whether you are doing them correctly**, joint by joint,
 using joint angles measured on the detected skeleton.
 
+## EXE IS IN DIST!!!! 
+
 Built as the individual project (#140, *Yoga Pose Classification*) for
 **EEE 451 Digital Image Processing**.
 

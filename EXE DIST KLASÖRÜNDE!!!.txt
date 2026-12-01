@@ -1,0 +1,3 @@
+https://github.com/sanselena/yoga-pose-coach.git
+
+executable file'a github repositorysindeki releases kısmından veya "C:\...\yoga-pose-coach\dist\YogaPoseCoach.exe" yolundan ulaşılabilir.
