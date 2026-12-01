@@ -4,5 +4,3 @@ build/
 dist/
 *.spec
 results/
-# test photos are downloaded / personal, not part of the repo
-test_images/

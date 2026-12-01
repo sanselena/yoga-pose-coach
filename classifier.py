@@ -52,7 +52,8 @@ class PoseResult:
     confidence: float = None           # recognition score, set by classify()
 
     def tips(self, n=3):
-        bad = sorted((r for r in self.rules if not r.ok and r.tip),
+        # weight 0 = joint not visible: never coach a joint the camera can't see
+        bad = sorted((r for r in self.rules if not r.ok and r.tip and r.weight > 0),
                      key=lambda r: r.weight * (1 - r.score), reverse=True)
         out = []
         for r in bad:

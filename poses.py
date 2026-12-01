@@ -131,7 +131,7 @@ POSES = {
         "view": "side",
         "rules": [
             ("torso", 10, 80, 2.0, "Don't over-arch - keep hips on the floor", "Lift your chest higher"),
-            ("legs", 75, 110, 1.5, None, None),
+            ("legs", 70, 100, 1.5, None, None),   # feet on the floor, never above hip level
             ("both:hip", 100, 165, 1.5, None, "Press into your hands to lift the chest"),
             ("both:knee", 160, 180, 1.0, "Keep your {side} leg straight on the floor", None),
             ("both:elbow", 120, 180, 0.5, "Press up - straighten your {side} arm a little", None),
